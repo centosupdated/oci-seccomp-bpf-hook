@@ -1,0 +1,127 @@
+%global with_devel 0
+%global with_bundled 1
+%global with_debug 1
+%global with_check 0
+%global with_unit_test 0
+
+%if 0%{?with_debug}
+%global _find_debuginfo_dwz_opts %{nil}
+%global _dwz_low_mem_die_limit 0
+%else
+%global debug_package   %{nil}
+%endif
+
+%if 0%{?rhel} > 7 && ! 0%{?fedora}
+%define gobuild(o:) \
+go build -buildmode pie -compiler gc -tags="rpm_crashtraceback libtrust_openssl ${BUILDTAGS:-}" -ldflags "${LDFLAGS:-} -compressdwarf=false -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**};
+%endif
+
+%global provider github
+%global provider_tld com
+%global project containers
+%global repo oci-seccomp-bpf-hook
+# https://github.com/containers/oci-seccomp-bpf-hook
+%global provider_prefix %{provider}.%{provider_tld}/%{project}/%{repo}
+%global import_path %{provider_prefix}
+%global git0 https://%{provider}.%{provider_tld}/%{project}/%{repo}
+
+# bcc is not built for i686
+ExcludeArch: i686
+
+Name: oci-seccomp-bpf-hook
+Version: 1.1.0
+Release: 2%{?dist}
+Summary: OCI Hook to generate seccomp json files based on EBF syscalls used by container
+License: ASL 2.0
+URL: %{git0}
+Source0: %{git0}/archive/v%{version}.tar.gz
+BuildRequires: golang
+BuildRequires: go-md2man
+BuildRequires: glib2-devel
+BuildRequires: glibc-devel
+BuildRequires: bcc-devel
+BuildRequires: git
+BuildRequires: gpgme-devel
+BuildRequires: libseccomp-devel
+BuildRequires: make
+Enhances: podman
+Enhances: cri-o
+
+%description
+%{summary}
+%{repo} provides a library for applications looking to use
+the Container Pod concept popularized by Kubernetes.
+
+%prep
+%autosetup -Sgit
+sed -i '/$(MAKE) -C docs install/d' Makefile
+sed -i 's/HOOK_BIN_DIR/\%{_usr}\/libexec\/oci\/hooks.d/' %{name}.json
+sed -i '/$(HOOK_DIR)\/%{name}.json/d' Makefile
+
+%build
+export GO111MODULE=off
+export GOPATH=$(pwd):$(pwd)/_build
+
+mkdir _build
+pushd _build
+mkdir -p src/%{provider}.%{provider_tld}/%{project}
+ln -s ../../../../ src/%{import_path}
+popd
+ln -s vendor src
+
+export GOPATH=$(pwd)/_build:$(pwd)
+%gobuild -o bin/%{name} %{import_path}
+
+pushd docs
+go-md2man -in %{name}.md -out %{name}.1
+popd
+
+%install
+# install binary
+%{__make} PREFIX=%{buildroot}%{_usr} ETCDIR=%{buildroot}%{_sysconfdir} OCI-SECCOMP-BPF_VERSION=%{version} install
+
+# install %%{name}.json to /usr/share/containers/oci/hooks.d
+install -dp %{buildroot}%{_datadir}/containers/oci/hooks.d
+install -m 0644 %{name}.json %{buildroot}%{_datadir}/containers/oci/hooks.d
+
+# install manpage
+install -dp %{buildroot}%{_mandir}/man1
+install -m 0644 docs/%{name}.1 %{buildroot}/%{_mandir}/man1
+
+%check
+%if 0%{?with_check} && 0%{?with_unit_test} && 0%{?with_devel}
+# Since we aren't packaging up the vendor directory we need to link
+# back to it somehow. Hack it up so that we can add the vendor
+# directory from BUILD dir as a gopath to be searched when executing
+# tests from the BUILDROOT dir.
+ln -s ./ ./vendor/src # ./vendor/src -> ./vendor
+
+export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
+
+%if ! 0%{?gotest:1}
+%global gotest go test
+%endif
+
+%gotest %{import_path}/src/%{name}
+%endif
+
+#define license tag if not already defined
+%{!?_licensedir:%global license %doc}
+
+%files
+%license LICENSE
+%doc README.md
+%dir %{_libexecdir}/oci/hooks.d
+%{_libexecdir}/oci/hooks.d/%{name}
+%{_datadir}/containers/oci/hooks.d/%{name}.json
+%{_mandir}/man1/%{name}.1*
+
+%changelog
+* Tue May 12 2020 Jindrich Novy <jnovy@redhat.com> - 1.1.0-2
+- exclude i686 arch as bcc, the build dependency is not built
+  for it
+- Related: #1821193
+
+* Tue May 12 2020 Jindrich Novy <jnovy@redhat.com> - 1.1.0-1
+- initial build for container-tools-rhel8
+- Related: #1821193
