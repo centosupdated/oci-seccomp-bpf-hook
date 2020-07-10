@@ -29,8 +29,8 @@ go build -buildmode pie -compiler gc -tags="rpm_crashtraceback libtrust_openssl 
 ExcludeArch: i686
 
 Name: oci-seccomp-bpf-hook
-Version: 1.1.0
-Release: 2%{?dist}
+Version: 1.1.1
+Release: 1%{?dist}
 Summary: OCI Hook to generate seccomp json files based on EBF syscalls used by container
 License: ASL 2.0
 URL: %{git0}
@@ -117,6 +117,10 @@ export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Thu Jun 18 2020 Jindrich Novy <jnovy@redhat.com> - 1.1.1-1
+- update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.1.1
+- Related: #1821193
+
 * Tue May 12 2020 Jindrich Novy <jnovy@redhat.com> - 1.1.0-2
 - exclude i686 arch as bcc, the build dependency is not built
   for it
