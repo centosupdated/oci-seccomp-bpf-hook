@@ -1,0 +1,12 @@
+diff -up oci-seccomp-bpf-hook-1.2.0/vendor/github.com/iovisor/gobpf/bcc/module.go.orig oci-seccomp-bpf-hook-1.2.0/vendor/github.com/iovisor/gobpf/bcc/module.go
+--- oci-seccomp-bpf-hook-1.2.0/vendor/github.com/iovisor/gobpf/bcc/module.go.orig	2021-05-21 14:15:44.936127448 +0200
++++ oci-seccomp-bpf-hook-1.2.0/vendor/github.com/iovisor/gobpf/bcc/module.go	2021-05-21 14:16:03.459454988 +0200
+@@ -258,7 +258,7 @@ func (bpf *Module) attachProbe(evName st
+ func (bpf *Module) attachUProbe(evName string, attachType uint32, path string, addr uint64, fd, pid int) error {
+ 	evNameCS := C.CString(evName)
+ 	binaryPathCS := C.CString(path)
+-	res, err := C.bpf_attach_uprobe(C.int(fd), attachType, evNameCS, binaryPathCS, (C.uint64_t)(addr), (C.pid_t)(pid))
++	res, err := C.bpf_attach_uprobe(C.int(fd), attachType, evNameCS, binaryPathCS, (C.uint64_t)(addr), (C.pid_t)(pid), 0)
+ 	C.free(unsafe.Pointer(evNameCS))
+ 	C.free(unsafe.Pointer(binaryPathCS))
+ 
