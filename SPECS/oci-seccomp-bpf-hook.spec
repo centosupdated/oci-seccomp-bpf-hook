@@ -112,13 +112,13 @@ export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
 - update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.6
 - Related: #2061390
 
-* Tue Jun 07 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.5-2
+* Wed May 11 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.5-2
 - BuildRequires: /usr/bin/go-md2man
 - Related: #2061390
 
 * Wed Mar 16 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.5-1
-- update to
-  https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.5
+- update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.5
+- Related: #2061390
 
 * Wed May 26 2021 Jindrich Novy <jnovy@redhat.com> - 1.2.3-3
 - change runc dependency to conflict
