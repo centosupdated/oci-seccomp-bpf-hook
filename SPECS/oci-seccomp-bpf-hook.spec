@@ -26,11 +26,12 @@ ExclusiveArch: %{go_arches}
 
 Name: oci-seccomp-bpf-hook
 Version: 1.2.5
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: OCI Hook to generate seccomp json files based on EBF syscalls used by container
 License: ASL 2.0
 URL: %{git0}
 Source0: %{git0}/archive/v%{version}.tar.gz
+Patch0: https://github.com/containers/oci-seccomp-bpf-hook/commit/245cc45ad45f8024c602696f58ae163d0dc745d5.patch
 BuildRequires: golang
 BuildRequires: go-md2man
 BuildRequires: glib2-devel
@@ -108,6 +109,10 @@ export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Mon Feb 06 2023 Jindrich Novy <jnovy@redhat.com> - 1.2.5-2
+- fix compatibility with the new bcc
+- Related: #2123641
+
 * Wed Mar 16 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.5-1
 - update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.5
 - Related: #2061390
