@@ -25,7 +25,7 @@ go build -buildmode pie -compiler gc -tags="rpm_crashtraceback libtrust_openssl 
 ExclusiveArch: %{go_arches}
 
 Name: oci-seccomp-bpf-hook
-Version: 1.2.6
+Version: 1.2.8
 Release: 1%{?dist}
 Summary: OCI Hook to generate seccomp json files based on EBF syscalls used by container
 License: ASL 2.0
@@ -108,6 +108,14 @@ export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Tue Oct 18 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.8-1
+- update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.8
+- Related: #2123641
+
+* Mon Oct 17 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.7-1
+- update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.7
+- Related: #2123641
+
 * Tue Jul 12 2022 Jindrich Novy <jnovy@redhat.com> - 1.2.6-1
 - update to https://github.com/containers/oci-seccomp-bpf-hook/releases/tag/v1.2.6
 - Related: #2061390
